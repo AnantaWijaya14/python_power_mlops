@@ -1,0 +1,13 @@
+data_dir: house-prices-advanced-regression-techniques
+model_path: artifacts/house_price.joblib
+experiment_name: house-prices-ames
+tracking_uri: http://127.0.0.1:5001
+log_level: INFO
+random_state: 42
+validation_size: 0.20
+regressor:
+  learning_rate: 0.05
+  max_iter: 450
+  max_leaf_nodes: 15
+  min_samples_leaf: 12
+  l2_regularization: 1.0

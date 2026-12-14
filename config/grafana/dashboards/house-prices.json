@@ -1,0 +1,833 @@
+{
+  "uid": "ames-house-prices",
+  "title": "Ames House Prices",
+  "description": "Monitoring API prediksi harga rumah Ames dari metrik Prometheus.",
+  "tags": [
+    "ames",
+    "mlops",
+    "fastapi"
+  ],
+  "editable": false,
+  "schemaVersion": 41,
+  "version": 1,
+  "refresh": "15s",
+  "timezone": "browser",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Kesiapan model",
+      "description": "Status diperiksa dari model FastAPI dan hasil scrape Prometheus.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "house-price-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "—",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Perlu diperiksa",
+                  "color": "red",
+                  "index": 0
+                },
+                "1": {
+                  "text": "Siap",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "house-price-prometheus"
+          },
+          "editorMode": "code",
+          "expr": "max(house_price_model_ready{job=\"house-price-api\"} * on (job, instance) up{job=\"house-price-api\"}) or vector(0)",
+          "legendFormat": "Kesiapan model",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "value",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Prediksi berhasil · 5 menit",
+      "description": "Estimasi jumlah request POST /predict dengan respons HTTP 200.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "house-price-prometheus"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          },
+          "noValue": "—",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "house-price-prometheus"
+          },
+          "editorMode": "code",
+          "expr": "round(sum(increase(house_price_http_requests_total{job=\"house-price-api\",method=\"POST\",route=\"/predict\",status=\"200\"}[5m]))) or vector(0)",
+          "legendFormat": "Prediksi berhasil · 5 menit",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "value",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Payload ditolak · 5 menit",
+      "description": "Estimasi jumlah request yang ditolak karena validasi input HTTP 422.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "house-price-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "yellow"
+          },
+          "noValue": "—",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "house-price-prometheus"
+          },
+          "editorMode": "code",
+          "expr": "round(sum(increase(house_price_http_requests_total{job=\"house-price-api\",method=\"POST\",route=\"/predict\",status=\"422\"}[5m]))) or vector(0)",
+          "legendFormat": "Payload ditolak · 5 menit",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "value",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Latensi P95 · 5 menit",
+      "description": "Estimasi waktu respons POST /predict pada persentil ke-95.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "house-price-prometheus"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "noValue": "Belum ada data"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "house-price-prometheus"
+          },
+          "editorMode": "code",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(house_price_http_request_duration_seconds_bucket{job=\"house-price-api\",method=\"POST\",route=\"/predict\"}[5m])))",
+          "legendFormat": "Latensi P95 · 5 menit",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "value",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "Traffic prediksi menurut status",
+      "description": "Laju request POST /predict dalam request per menit.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "house-price-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: req/menit",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "auto",
+            "spanNulls": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "HTTP 200"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "HTTP 422"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "HTTP 500"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "HTTP 503"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "house-price-prometheus"
+          },
+          "editorMode": "code",
+          "expr": "60 * sum by (status) (rate(house_price_http_requests_total{job=\"house-price-api\",method=\"POST\",route=\"/predict\"}[$__rate_interval]))",
+          "legendFormat": "HTTP {{status}}",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "right",
+          "calcs": [],
+          "width": 110
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "title": "Latensi endpoint prediksi",
+      "description": "P50 adalah median waktu respons. P95 membantu melihat request yang lebih lambat.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "house-price-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "auto",
+            "spanNulls": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "P50"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "P95"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "house-price-prometheus"
+          },
+          "editorMode": "code",
+          "expr": "histogram_quantile(0.5, sum by (le) (rate(house_price_http_request_duration_seconds_bucket{job=\"house-price-api\",method=\"POST\",route=\"/predict\"}[$__rate_interval])))",
+          "legendFormat": "P50",
+          "range": true,
+          "instant": false
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "house-price-prometheus"
+          },
+          "editorMode": "code",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(house_price_http_request_duration_seconds_bucket{job=\"house-price-api\",method=\"POST\",route=\"/predict\"}[$__rate_interval])))",
+          "legendFormat": "P95",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "right",
+          "calcs": [],
+          "width": 110
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "title": "Distribusi estimasi harga jual",
+      "description": "Perkiraan jumlah prediksi berhasil per rentang USD pada periode pilihan. Rentang dihitung dari bucket harga model dan batas atas termasuk dalam rentang.",
+      "type": "bargauge",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "house-price-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "semi-dark-green"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "house-price-prometheus"
+          },
+          "editorMode": "code",
+          "expr": "round(sum(increase(house_price_prediction_usd_bucket{job=\"house-price-api\",le=~\"100000(\\\\.0)?\"}[$__range]))) or vector(0)",
+          "legendFormat": "≤ $100.000",
+          "range": false,
+          "instant": true
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "house-price-prometheus"
+          },
+          "editorMode": "code",
+          "expr": "round(clamp_min(sum(increase(house_price_prediction_usd_bucket{job=\"house-price-api\",le=~\"150000(\\\\.0)?\"}[$__range])) - sum(increase(house_price_prediction_usd_bucket{job=\"house-price-api\",le=~\"100000(\\\\.0)?\"}[$__range])), 0)) or vector(0)",
+          "legendFormat": "$100.000–$150.000",
+          "range": false,
+          "instant": true
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "house-price-prometheus"
+          },
+          "editorMode": "code",
+          "expr": "round(clamp_min(sum(increase(house_price_prediction_usd_bucket{job=\"house-price-api\",le=~\"200000(\\\\.0)?\"}[$__range])) - sum(increase(house_price_prediction_usd_bucket{job=\"house-price-api\",le=~\"150000(\\\\.0)?\"}[$__range])), 0)) or vector(0)",
+          "legendFormat": "$150.000–$200.000",
+          "range": false,
+          "instant": true
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "house-price-prometheus"
+          },
+          "editorMode": "code",
+          "expr": "round(clamp_min(sum(increase(house_price_prediction_usd_bucket{job=\"house-price-api\",le=~\"300000(\\\\.0)?\"}[$__range])) - sum(increase(house_price_prediction_usd_bucket{job=\"house-price-api\",le=~\"200000(\\\\.0)?\"}[$__range])), 0)) or vector(0)",
+          "legendFormat": "$200.000–$300.000",
+          "range": false,
+          "instant": true
+        },
+        {
+          "refId": "E",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "house-price-prometheus"
+          },
+          "editorMode": "code",
+          "expr": "round(clamp_min(sum(increase(house_price_prediction_usd_bucket{job=\"house-price-api\",le=\"+Inf\"}[$__range])) - sum(increase(house_price_prediction_usd_bucket{job=\"house-price-api\",le=~\"300000(\\\\.0)?\"}[$__range])), 0)) or vector(0)",
+          "legendFormat": "> $300.000",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "valueMode": "color"
+      }
+    },
+    {
+      "id": 8,
+      "title": "Tren estimasi harga jual",
+      "description": "P50 dan P90 dari prediksi API yang berhasil. Metrik evaluasi dari label aktual tersedia di MLflow.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "house-price-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 12,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "auto",
+            "spanNulls": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "P50 harga"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "P90 harga"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "house-price-prometheus"
+          },
+          "editorMode": "code",
+          "expr": "histogram_quantile(0.5, sum by (le) (rate(house_price_prediction_usd_bucket{job=\"house-price-api\"}[$__rate_interval])))",
+          "legendFormat": "P50 harga",
+          "range": true,
+          "instant": false
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "house-price-prometheus"
+          },
+          "editorMode": "code",
+          "expr": "histogram_quantile(0.9, sum by (le) (rate(house_price_prediction_usd_bucket{job=\"house-price-api\"}[$__rate_interval])))",
+          "legendFormat": "P90 harga",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "right",
+          "calcs": [],
+          "width": 110
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "title": "CPU proses FastAPI",
+      "description": "Persentase relatif ke satu inti CPU. Jika beberapa inti dipakai, nilai dapat melebihi 100%.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "house-price-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "auto",
+            "spanNulls": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "CPU"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "house-price-prometheus"
+          },
+          "editorMode": "code",
+          "expr": "100 * sum(rate(house_price_process_cpu_seconds_total{job=\"house-price-api\"}[$__rate_interval]))",
+          "legendFormat": "CPU",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "options": {
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "title": "Memori proses FastAPI",
+      "description": "Resident set size (RSS) menunjukkan memori fisik yang digunakan proses API.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "house-price-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 20,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "auto",
+            "spanNulls": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "RSS"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "house-price-prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum(house_price_process_resident_memory_bytes{job=\"house-price-api\"})",
+          "legendFormat": "RSS",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "options": {
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    }
+  ]
+}

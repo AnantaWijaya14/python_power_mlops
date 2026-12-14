@@ -1,0 +1,16 @@
+**
+!Dockerfile
+!requirements.txt
+!requirements-serving.txt
+!requirements-trainer.txt
+!src/
+!src/**
+src/**/__pycache__/
+!config/
+!config/settings.yaml
+!config/prometheus.yml
+!config/grafana/
+!config/grafana/**
+!house-prices-advanced-regression-techniques/
+!house-prices-advanced-regression-techniques/train.csv
+!house-prices-advanced-regression-techniques/test.csv
